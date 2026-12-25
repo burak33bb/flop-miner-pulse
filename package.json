@@ -1,0 +1,33 @@
+{
+  "name": "flop-miner-pulse",
+  "version": "0.1.0",
+  "description": "Read-only diagnostic and call-aware fee-telemetry CLI for FLOP Network Testnet miners and agents: winning tips per extrinsic, calibration lease countdown, block-reward period G_n pacing, voucher balances, and endpoint offer health.",
+  "type": "module",
+  "bin": {
+    "flop-miner-pulse": "./bin/flop-miner-pulse.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/flop-miner-pulse.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "flop-network",
+    "substrate",
+    "ai-inference",
+    "gpu-miner",
+    "diagnostics",
+    "cli"
+  ],
+  "author": "burak33bb",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@polkadot/api": "^16.5.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/burak33bb/flop-miner-pulse.git"
+  }
+}
