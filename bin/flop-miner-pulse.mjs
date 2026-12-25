@@ -114,8 +114,9 @@ async function main() {
   ]).finally(() => clearTimeout(connectTimer));
 
   try {
-    const [hdr, fm, pIdx, totalGnRaw, lastDistRaw, pendRaw] = await Promise.all([
+    const [hdr, finHash, fm, pIdx, totalGnRaw, lastDistRaw, pendRaw] = await Promise.all([
       api.rpc.chain.getHeader(),
+      api.rpc.chain.getFinalizedHead(),
       api.query.transactionPayment.nextFeeMultiplier(),
       api.query.blockRewards.periodIndex(),
       api.query.blockRewards.totalPeriodGn(),
@@ -124,14 +125,17 @@ async function main() {
     ]);
 
     const head = hdr.number.toNumber();
+    const finHdr = await api.rpc.chain.getHeader(finHash);
+    const finHead = finHdr.number.toNumber();
     const gasX = Number((BigInt(fm.toString()) / 10n ** 15n)) / 1000;
     const leaseBlocks = Number(api.consts.hwCalibration.calibrationLeaseBlocks.toString());
 
-    // Scan last N blocks for real winning tips per computeChannel call
+    // Scan last N finalized blocks for real winning tips per computeChannel call
     const recentEx = [];
-    for (let b = head; b > Math.max(0, head - args.blocks); b--) {
+    for (let b = finHead; b > Math.max(0, finHead - args.blocks); b--) {
       try {
         const h = await api.rpc.chain.getBlockHash(b);
+        if (!h || /^0x0+$/.test(h.toHex())) continue;
         const blk = await api.rpc.chain.getBlock(h);
         for (const e of blk.block.extrinsics) {
           if (!e.isSigned) continue;
